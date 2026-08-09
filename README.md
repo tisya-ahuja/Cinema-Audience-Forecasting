@@ -40,10 +40,7 @@ cinema_audience_forecasting/
 │       └── submission.csv
 │
 ├── notebooks/
-│   └── cinema_audience_forecasting.ipynb
-│
-└── tests/
-    └── test_model.py
+    └── cinema_audience_forecasting.ipynb
 ````
 
 ## Dataset
