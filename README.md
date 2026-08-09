@@ -6,7 +6,7 @@ The project includes the complete workflow from data exploration and feature eng
 
 ## Live Application
 
-The application is built with Streamlit and allows users to:
+The application [cinema audience forecasting](https://cinema-audience-forecasting-app.streamlit.app/) is built with Streamlit and allows users to:
 
 - Select a cinema theater
 - Select a show date
