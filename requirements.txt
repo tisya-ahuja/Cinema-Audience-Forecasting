@@ -8,3 +8,4 @@ joblib==1.5.3
 streamlit==1.61.1
 matplotlib==3.11.1
 seaborn==0.13.2
+geopy==2.5.0

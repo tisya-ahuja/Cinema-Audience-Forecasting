@@ -1,14 +1,17 @@
 # Cinema Audience Forecasting
 
-A machine learning project for forecasting the expected audience count for cinema theaters based on historical theater visits, advance booking behavior, theater information, and date-related features.
+A machine learning project that predicts the expected audience count for cinema theaters using historical audience visits, advance booking behavior, theater information, and date-related features.
 
-The project includes the complete workflow from data exploration and feature engineering to model training and a Streamlit web application for making predictions.
+The project covers the complete workflow from data exploration and feature engineering to model training, prediction, and deployment through a Streamlit web application.
 
 ## Live Application
 
-The application [cinema audience forecasting](https://cinema-audience-forecasting-app.streamlit.app/) is built with Streamlit and allows users to:
+[Cinema Audience Forecasting](https://cinema-audience-forecasting-app.streamlit.app/)
+
+The deployed application allows users to:
 
 - Select a cinema theater
+- View the theater's location, theater type, and historical average audience
 - Select a show date
 - Generate an expected audience prediction
 
@@ -19,6 +22,7 @@ cinema_audience_forecasting/
 │
 ├── app.py
 ├── predict.py
+├── get_locations.py
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
@@ -31,6 +35,7 @@ cinema_audience_forecasting/
 │   ├── booknow_theaters.csv
 │   ├── booknow_visits.csv
 │   ├── date_info.csv
+│   ├── theater_locations.csv
 │   │
 │   └── other/
 │       ├── cinePOS_booking.csv
@@ -46,22 +51,57 @@ cinema_audience_forecasting/
     └── test_model.py
 ````
 
+The virtual environment and Python cache files are excluded from version control through `.gitignore`.
+
 ## Dataset
 
-The project uses cinema booking, theater, and audience-visit data.
+The project uses cinema booking, theater, audience-visit, and date-related data.
 
-The main datasets used by the prediction application are:
+### Main datasets
 
 * `booknow_booking.csv` — advance booking information
-* `booknow_theaters.csv` — theater information
+* `booknow_theaters.csv` — theater information including theater type, area, and coordinates
 * `booknow_visits.csv` — historical audience counts
 * `date_info.csv` — date-related information
+* `theater_locations.csv` — theater information enriched with human-readable location names
 
-Additional dataset files are stored under `dataset/other/`.
+Additional supporting datasets are stored in:
+
+```text
+dataset/other/
+```
+
+These include the CinePOS datasets, theater relationships, and submission files.
+
+## Theater Location Data
+
+The original theater dataset contains latitude and longitude coordinates. To make the theater selection more useful in the Streamlit application, `get_locations.py` converts these coordinates into human-readable location names.
+
+The resulting file is:
+
+```text
+dataset/theater_locations.csv
+```
+
+The application can therefore display information such as:
+
+```text
+Jabalpur, Madhya Pradesh · Drama · Avg. 47 people
+```
+
+instead of displaying raw coordinates.
+
+To regenerate the location data:
+
+```powershell
+python get_locations.py
+```
+
+The location-generation script uses `geopy` for reverse geocoding.
 
 ## Feature Engineering
 
-The prediction pipeline creates several features from the raw data.
+Several features are created from the raw cinema data before prediction.
 
 ### Date Features
 
@@ -74,7 +114,9 @@ The prediction pipeline creates several features from the raw data.
 
 ### Booking Features
 
-Advance booking information is aggregated for each theater and show date:
+Advance booking data is aggregated for each theater and show date.
+
+The following features are generated:
 
 * Total prebooked tickets
 * Number of prebooking transactions
@@ -83,29 +125,63 @@ Advance booking information is aggregated for each theater and show date:
 
 ### Historical Theater Features
 
-Historical audience information is used to calculate:
+Historical audience data is used to calculate:
 
 * Mean audience visits for each theater
 * Mean audience visits for each theater type
 
-The theater's:
+The theater information also includes:
 
 * Theater type
 * Theater area
-
-are also included as categorical features.
+* Latitude
+* Longitude
+* Human-readable location name
 
 ## Machine Learning Model
 
-The trained model is stored as:
+The trained model is stored in:
 
 ```text
 model/cinema_audience_model.pkl
 ```
 
-The saved model contains the preprocessing pipeline and trained XGBoost regression model.
+The saved model is loaded by `predict.py` and used to generate audience predictions from the engineered features.
 
-The preprocessing pipeline handles numerical and categorical features before generating the final audience prediction.
+The project uses an XGBoost regression model together with preprocessing for numerical and categorical features.
+
+## Prediction Workflow
+
+The overall prediction workflow is:
+
+```text
+Raw Cinema Data
+       │
+       ▼
+Data Preparation
+       │
+       ▼
+Feature Engineering
+       │
+       ├── Booking Features
+       ├── Theater Features
+       └── Date Features
+       │
+       ▼
+Preprocessing
+       │
+       ▼
+XGBoost Regression Model
+       │
+       ▼
+Saved Model (.pkl)
+       │
+       ▼
+predict.py
+       │
+       ▼
+Streamlit Application
+```
 
 ## Running the Project Locally
 
@@ -118,13 +194,13 @@ cd Cinema-Audience-Forecasting
 
 ### 2. Create a virtual environment
 
-Windows:
+On Windows:
 
 ```powershell
 python -m venv venv
 ```
 
-Activate it:
+Activate the environment:
 
 ```powershell
 venv\Scripts\activate
@@ -144,12 +220,7 @@ Run:
 python tests/test_model.py
 ```
 
-You should see:
-
-```text
-Model loaded successfully!
-<class 'sklearn.pipeline.Pipeline'>
-```
+This verifies that the saved model can be loaded successfully.
 
 ### 5. Test a prediction
 
@@ -159,7 +230,7 @@ Run:
 python predict.py
 ```
 
-Example:
+Example output:
 
 ```text
 Theater: book_00001
@@ -169,11 +240,13 @@ Predicted audience: 41.65 people
 
 ### 6. Run the Streamlit application
 
+Run:
+
 ```powershell
 streamlit run app.py
 ```
 
-The application will be available at:
+The application will be available locally at:
 
 ```text
 http://localhost:8501
@@ -181,14 +254,17 @@ http://localhost:8501
 
 ## Streamlit Application
 
-The web application provides a simple interface where a user can select:
+The Streamlit application provides a simple interface for generating cinema audience forecasts.
 
-1. A theater
-2. A show date
+Users can:
 
-and receive the predicted audience count.
+1. Select a theater
+2. View useful theater information directly in the selection menu
+3. Select a show date
+4. Click **Predict Audience**
+5. View the predicted audience count
 
-The application uses the same feature-engineering and trained model pipeline used during development.
+The application uses the prediction logic implemented in `predict.py` and the trained model stored in `model/cinema_audience_model.pkl`.
 
 ## Technologies Used
 
@@ -203,60 +279,29 @@ The application uses the same feature-engineering and trained model pipeline use
 * Seaborn
 * Streamlit
 * Jupyter Notebook
-
-## Model Pipeline
-
-The overall workflow is:
-
-```text
-Raw Cinema Data
-       │
-       ▼
-Data Cleaning
-       │
-       ▼
-Feature Engineering
-       │
-       ▼
-Booking + Theater + Date Features
-       │
-       ▼
-Preprocessing
-       │
-       ▼
-XGBoost Regression Model
-       │
-       ▼
-Saved Pipeline (.pkl)
-       │
-       ▼
-Prediction Function
-       │
-       ▼
-Streamlit Web Application
-```
+* Geopy
 
 ## Project Notebook
 
-The complete analysis, feature engineering, experimentation, and model development process is available in:
+The complete data exploration, feature engineering, experimentation, and model development process is documented in:
 
 ```text
 notebooks/cinema_audience_forecasting.ipynb
 ```
 
-The notebook is retained as part of the project to document the model development workflow.
+The notebook is intentionally retained as part of the project to document the development and experimentation workflow.
 
 ## Deployment
 
-The application can be deployed using Streamlit Community Cloud.
+The application is deployed using Streamlit Community Cloud.
 
-The main Streamlit entry point is:
+The main application entry point is:
 
 ```text
 app.py
 ```
 
-The deployed application requires the trained model and runtime datasets contained in:
+The application uses the trained model and runtime datasets contained in:
 
 ```text
 model/
@@ -274,10 +319,10 @@ Possible improvements include:
 * Adding visualizations of historical audience trends
 * Allowing users to compare multiple theaters
 * Adding model performance metrics to the application
+* Improving theater metadata and location presentation
 
 ## Author
 
 **Tisya Ahuja**
 
-GitHub:
-[https://github.com/tisya-ahuja](https://github.com/tisya-ahuja)
+GitHub: [tisya-ahuja](https://github.com/tisya-ahuja)
