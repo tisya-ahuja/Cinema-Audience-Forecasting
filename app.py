@@ -124,7 +124,6 @@ theater_ids = sorted(
 
 
 def format_theater(theater_id):
-
     theater = theater_info[
         theater_info["book_theater_id"] == theater_id
     ].iloc[0]
@@ -136,20 +135,7 @@ def format_theater(theater_id):
 
     theater_type = theater["theater_type"]
 
-    average_audience = theater["theater_mean_visits"]
-
-    if pd.isna(average_audience):
-        average_text = "Avg. unavailable"
-    else:
-        average_text = (
-            f"Avg. {round(average_audience)} people"
-        )
-
-    return (
-        f"{location} · "
-        f"{theater_type} · "
-        f"{average_text}"
-    )
+    return f"{location} · {theater_type}"
 
 
 theater_id = st.selectbox(
